@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Complaint received{% endblock %}
+{% block content %}
+<div class="card wide center">
+  <h1>Complaint received</h1>
+  <p>Your tracking number is:</p>
+  <div class="big-id">{{ c.tracking_id }}</div>
+  {% if not c.user_id %}<p><b>Write this down.</b> It is the only way to check your anonymous complaint later.</p>
+  {% else %}<p>You'll get a notification here each time the status changes.</p>{% endif %}
+  <div class="actions"><a class="btn" href="{{ url_for('track', id=c.tracking_id) }}">Track this complaint</a>
+  <a class="btn ghost" href="{{ url_for('index') }}">Home</a></div>
+</div>
+{% endblock %}

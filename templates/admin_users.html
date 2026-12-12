@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}{% block title %}Users{% endblock %}
+{% block content %}
+<a href="{{ url_for('officer_dashboard') }}">&larr; All complaints</a>
+<h1>Manage users</h1>
+<form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="create_staff">
+  <b>Add staff account</b>
+  <div class="row">
+    <div><label for="name">Name</label><input id="name" name="name" required></div>
+    <div><label for="email">Email</label><input id="email" name="email" type="email" required></div>
+    <div><label for="password">Temporary password</label><input id="password" name="password" type="password" minlength="8" required></div>
+    <div><label for="role">Role</label><select id="role" name="role"><option value="officer">Officer</option><option value="admin">Admin</option></select></div>
+    <div><label for="department_id">Department (officers)</label><select id="department_id" name="department_id"><option value="">None</option>{% for d in departments %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select></div>
+  </div>
+  <button class="btn" type="submit" style="margin-top:1rem">Create account</button>
+</form>
+<h2>All users</h2>
+<div class="scroll"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th></th></tr>
+{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ u.department.name if u.department else '-' }}</td>
+<td>{{ 'Active' if u.active else 'Deactivated' }}</td>
+<td>{% if u.id != me.id %}<form method="post" style="margin:0">{{ csrf() }}<input type="hidden" name="action" value="toggle"><input type="hidden" name="user_id" value="{{ u.id }}">
+<button class="btn small ghost" type="submit">{{ 'Deactivate' if u.active else 'Reactivate' }}</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "_macros.html" import options with context %}{% block title %}Officer dashboard{% endblock %}
+{% block content %}
+<h1>Complaints</h1>
+<div class="actions" style="justify-content:flex-start;margin-bottom:1rem">
+  <a class="btn small" href="{{ url_for('reports') }}">Reports</a>
+  <a class="btn small ghost" href="{{ url_for('export_csv') }}">Export CSV</a>
+  {% if me.role == 'admin' %}<a class="btn small ghost" href="{{ url_for('admin_users') }}">Users</a>
+  <a class="btn small ghost" href="{{ url_for('admin_system') }}">System &amp; model</a>{% endif %}
+</div>
+<div class="stats">{% for s in STATUSES %}<div class="stat"><b>{{ counts.get(s, 0) }}</b>{{ s }}</div>{% endfor %}</div>
+<form class="filters" method="get">
+  <div><label for="q">Search</label><input id="q" name="q" value="{{ f.q }}" placeholder="ID, text, location"></div>
+  <div><label for="status">Status</label><select id="status" name="status"><option value="">All</option>{{ options(STATUSES, f.status) }}</select></div>
+  <div><label for="priority">Priority</label><select id="priority" name="priority"><option value="">All</option>{{ options(['High','Normal'], f.priority) }}</select></div>
+  <div><label for="category">Category</label><select id="category" name="category"><option value="">All</option>{{ options(CATEGORIES, f.category) }}</select></div>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<p class="small muted">Open complaints come first, and within those the ones predicted to run past 3 days (High priority).</p>
+<div class="scroll"><table>
+<tr><th>ID</th><th>Issue</th><th>Area</th><th>Severity</th><th>Priority</th><th>On-time chance</th><th>Status</th><th>Dept.</th><th>Filed</th><th></th></tr>
+{% for c in complaints %}
+<tr><td>{{ c.tracking_id }}</td><td>{{ c.category }}</td><td>{{ c.area_type }}</td><td>{{ c.severity }}</td>
+<td><span class="pill {{ c.priority }}">{{ c.priority }}</span></td>
+<td>{{ (c.on_time_prob * 100)|round|int ~ '%' if c.on_time_prob is not none else '-' }}</td>
+<td><span class="pill {{ c.status }}">{{ c.status }}</span></td><td>{{ c.department.name if c.department else '-' }}</td>
+<td>{{ c.submitted_at|dt }}</td><td><a href="{{ url_for('officer_complaint', cid=c.id) }}">Open</a></td></tr>
+{% else %}<tr><td colspan="10" class="muted">No complaints match these filters.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

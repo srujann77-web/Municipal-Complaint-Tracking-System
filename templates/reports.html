@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Reports{% endblock %}
+{% block content %}
+<a href="{{ url_for('officer_dashboard') }}">&larr; All complaints</a>
+<h1>Service &amp; resolution report</h1>
+<div class="stats">
+  <div class="stat"><b>{{ r.total }}</b>total complaints</div>
+  <div class="stat"><b>{{ r.high_open }}</b>high-priority and open</div>
+  <div class="stat"><b>{{ r.avg_hours ~ ' h' if r.avg_hours is not none else '-' }}</b>average time to resolve</div>
+  <div class="stat"><b>{{ r.pct_within3 ~ '%' if r.pct_within3 is not none else '-' }}</b>resolved within 3 days</div>
+  <div class="stat"><b>{{ r.avg_rating if r.avg_rating else '-' }}</b>average rating (of 5)</div>
+</div>
+<div class="row">
+<div><h2>By status</h2><table>{% for s in STATUSES %}<tr><td>{{ s }}</td><td style="width:60%"><div class="bar"><i style="width:{{ (100 * r.by_status.get(s,0) / r.total)|round|int if r.total else 0 }}%"></i></div></td><td>{{ r.by_status.get(s,0) }}</td></tr>{% endfor %}</table></div>
+<div><h2>By issue type</h2><table>{% for s in CATEGORIES %}<tr><td>{{ s }}</td><td style="width:60%"><div class="bar"><i style="width:{{ (100 * r.by_cat.get(s,0) / r.total)|round|int if r.total else 0 }}%"></i></div></td><td>{{ r.by_cat.get(s,0) }}</td></tr>{% endfor %}</table></div>
+</div>
+<h2>By department</h2>
+<table><tr><th>Department</th><th>Open</th><th>Resolved</th><th>Staff available</th></tr>
+{% for n, o, d, s in r.dept_rows %}<tr><td>{{ n }}</td><td>{{ o }}</td><td>{{ d }}</td><td>{{ s }}</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero">
+  <h1>Report a city issue. Watch it get fixed.</h1>
+  <p>File a complaint about garbage, water, roads, electricity or drainage, with or without an account, and follow it until it is resolved.</p>
+  <div class="actions">
+    <a class="btn gold" href="{{ url_for('complaint_new') }}">File a complaint</a>
+    <a class="btn" href="{{ url_for('track') }}">Track a complaint</a>
+  </div>
+</section>
+<div class="stats">
+  <div class="stat"><b>{{ total }}</b>complaints filed</div>
+  <div class="stat"><b>{{ resolved }}</b>resolved</div>
+  <div class="stat"><b>{{ avg_rating if avg_rating else '-' }}</b>average citizen rating (of 5)</div>
+</div>
+<h2>How it works</h2>
+<div class="row">
+  <div class="card"><b>1. File it</b><br>Log in, or stay anonymous and get a tracking number to keep.</div>
+  <div class="card"><b>2. We prioritise it</b><br>A prediction model flags complaints likely to take longer than 3 days so officers see them first.</div>
+</div>
+<div class="row" style="margin-top:1rem">
+  <div class="card"><b>3. It gets assigned</b><br>An officer routes it to the right department and updates the status.</div>
+  <div class="card"><b>4. You stay informed</b><br>Track the status any time. Registered users also get notifications, and everyone can rate the outcome.</div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, options, timeline with context %}{% block title %}{{ c.tracking_id }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('officer_dashboard') }}">&larr; All complaints</a>
+<h1>{{ c.tracking_id }} <span class="pill {{ c.status }}">{{ c.status }}</span> <span class="pill {{ c.priority }}">{{ c.priority }} priority</span></h1>
+<div class="row">
+<div class="card">
+  <dl class="kv">
+    <dt>Issue</dt><dd>{{ c.category }}</dd><dt>Filed by</dt><dd>{{ c.user.name if c.user else 'Anonymous' }}</dd>
+    <dt>Filed</dt><dd>{{ c.submitted_at|dt }}</dd><dt>Location</dt><dd>{{ c.location or '-' }}</dd>
+    <dt>Severity</dt><dd>{{ c.severity }}</dd><dt>Area</dt><dd>{{ c.area_type }}, {{ c.distance_km }} km away</dd>
+    <dt>Description</dt><dd>{{ c.description }}</dd>
+    {% if c.attachment %}<dt>Attachment</dt><dd><a href="{{ url_for('uploaded_file', filename=c.attachment) }}">Open file</a></dd>{% endif %}
+  </dl>
+</div>
+<div class="card">
+  <b>Delay prediction</b>
+  <p style="margin:.4rem 0 .2rem">Chance of resolution within 3 days: <b>{{ (c.on_time_prob * 100)|round|int }}%</b></p>
+  <div class="bar" aria-hidden="true"><i style="width:{{ (c.on_time_prob * 100)|round|int }}%"></i></div>
+  <p class="small muted">Random Forest on: issue type, area, severity, weather at filing ({{ c.weather }}), department load{% if load %} ({{ load }} open){% endif %}, staff available, distance and time-to-assign. Below 50% is flagged High priority.</p>
+</div>
+</div>
+
+<h2>Actions</h2>
+<div class="row">
+<form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="assign">
+  <b>Assign to department</b>
+  <label for="department_id">Department</label>
+  <select id="department_id" name="department_id">{% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if c.department_id == d.id }}>{{ d.name }}</option>{% endfor %}</select>
+  <label for="note1">Note (optional)</label><input id="note1" name="note" maxlength="500">
+  <button class="btn block" type="submit">Assign</button>
+</form>
+<form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="status">
+  <b>Update status</b>
+  <label for="status">Status</label>
+  <select id="status" name="status">{{ options(STATUSES, c.status) }}</select>
+  <label for="note2">Note to citizen (optional)</label><input id="note2" name="note" maxlength="500">
+  <button class="btn gold block" type="submit">Update status</button>
+</form>
+</div>
+<h2>History</h2>{{ timeline(c) }}
+{% endblock %}

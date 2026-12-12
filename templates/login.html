@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}{% block title %}Login{% endblock %}
+{% block content %}
+<h1 class="center">Login to your account</h1>
+<form class="card narrow" method="post">{{ csrf() }}
+  <label for="email">Email</label><input id="email" name="email" type="email" required autofocus>
+  <label for="password">Password</label><input id="password" name="password" type="password" required>
+  <button class="btn block" type="submit">Log in</button>
+  <p class="center small">Don't have an account? <a href="{{ url_for('register') }}">Register here</a><br>
+  Municipal staff: <a href="{{ url_for('staff_login') }}">staff login</a></p>
+</form>
+{% endblock %}

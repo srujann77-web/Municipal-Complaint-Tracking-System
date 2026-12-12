@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}{% block title %}My complaints{% endblock %}
+{% block content %}
+<h1>Hello, {{ me.name.split()[0] }}</h1>
+<a class="btn gold" href="{{ url_for('complaint_new', mode='user') }}">File a new complaint</a>
+<h2>Notifications</h2>
+{% if notes %}
+  <div class="card">
+  {% for n in notes %}<p style="margin:.3rem 0">{% if not n.is_read %}<b>●</b> {% endif %}{{ n.message }} <span class="muted small">{{ n.created_at|dt }}</span></p>{% endfor %}
+  {% if unread %}<form method="post">{{ csrf() }}<button class="btn small ghost" type="submit">Mark all as read</button></form>{% endif %}
+  </div>
+{% else %}<p class="muted">Nothing yet. Updates on your complaints will show up here.</p>{% endif %}
+<h2>Your complaints</h2>
+{% if complaints %}
+<div class="scroll"><table><tr><th>Tracking no.</th><th>Issue</th><th>Status</th><th>Filed</th><th></th></tr>
+{% for c in complaints %}<tr><td>{{ c.tracking_id }}</td><td>{{ c.category }}</td><td><span class="pill {{ c.status }}">{{ c.status }}</span></td>
+<td>{{ c.submitted_at|dt }}</td><td><a href="{{ url_for('track', id=c.tracking_id) }}">View</a></td></tr>{% endfor %}</table></div>
+{% else %}<p class="muted">You haven't filed any complaints while logged in.</p>{% endif %}
+{% endblock %}

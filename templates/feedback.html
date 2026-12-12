@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf with context %}{% block title %}Feedback{% endblock %}
+{% block content %}
+<h1 class="center">Submit your feedback &amp; rating</h1>
+<form class="card narrow" method="post">{{ csrf() }}
+  <label for="complaint_id">Complaint number (optional)</label>
+  <input id="complaint_id" name="complaint_id" value="{{ form.get('complaint_id','') }}" placeholder="CMP-XXXXXXXX">
+  <label for="rating">Rating</label>
+  <select id="rating" name="rating" required>
+    <option value="">Select a rating</option>
+    {% for v, t in [(5,'Excellent'),(4,'Very good'),(3,'Good'),(2,'Fair'),(1,'Poor')] %}
+    <option value="{{ v }}" {{ 'selected' if form.get('rating') == v|string }}>{{ v }} - {{ t }}</option>{% endfor %}
+  </select>
+  <label for="comments">Comments</label>
+  <textarea id="comments" name="comments" maxlength="1000">{{ form.get('comments','') }}</textarea>
+  <button class="btn block" type="submit">Submit feedback</button>
+</form>
+{% endblock %}

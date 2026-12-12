@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf, captcha, options with context %}{% block title %}New complaint{% endblock %}
+{% block content %}
+<h1 class="center">{{ 'File an anonymous complaint' if mode == 'anon' else 'File a complaint' }}</h1>
+<form class="card wide" method="post" enctype="multipart/form-data">{{ csrf() }}
+  <input type="hidden" name="mode" value="{{ mode }}">
+  <div class="row">
+    <div><label for="category">Issue type</label>
+      <select id="category" name="category" required><option value="">Select…</option>{{ options(CATEGORIES, form.get('category','')) }}</select></div>
+    <div><label for="severity">How serious is it?</label>
+      <select id="severity" name="severity" required><option value="">Select…</option>{{ options(SEVERITIES, form.get('severity','')) }}</select></div>
+  </div>
+  <div class="row">
+    <div><label for="area_type">Area type</label>
+      <select id="area_type" name="area_type" required><option value="">Select…</option>{{ options(AREAS, form.get('area_type','')) }}</select></div>
+    <div><label for="distance_km">Distance from nearest municipal office, km (optional)</label>
+      <input id="distance_km" name="distance_km" type="number" step="0.1" min="0.1" max="50" value="{{ form.get('distance_km','') }}"></div>
+  </div>
+  <label for="location">Location / landmark</label>
+  <input id="location" name="location" maxlength="200" value="{{ form.get('location','') }}" placeholder="e.g. 4th Cross, near the bus stop">
+  <label for="description">Describe the issue</label>
+  <textarea id="description" name="description" minlength="10" maxlength="2000" required>{{ form.get('description','') }}</textarea>
+  <label for="attachment">Photo or PDF (optional, up to 5 MB)</label>
+  <input id="attachment" name="attachment" type="file" accept=".png,.jpg,.jpeg,.pdf">
+  {{ captcha(challenge) }}
+  <button class="btn block" type="submit">Submit complaint</button>
+</form>
+{% endblock %}

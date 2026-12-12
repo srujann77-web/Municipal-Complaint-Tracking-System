@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% from "_macros.html" import timeline with context %}{% block title %}Track complaint{% endblock %}
+{% block content %}
+<h1 class="center">Track your complaint</h1>
+<form class="card narrow" method="get">
+  <label for="id">Complaint / tracking number</label>
+  <input id="id" name="id" value="{{ tid }}" placeholder="CMP-XXXXXXXX" required>
+  <button class="btn block" type="submit">Check status</button>
+</form>
+{% if c %}
+<div class="card wide" style="margin-top:1.5rem">
+  <h2 style="margin-top:0">{{ c.tracking_id }} <span class="pill {{ c.status }}">{{ c.status }}</span>
+    {% if c.priority == 'High' and c.is_open %}<span class="pill High">Priority</span>{% endif %}</h2>
+  {% if eta %}<p><b>{{ eta }}</b></p>{% endif %}
+  <dl class="kv">
+    <dt>Issue</dt><dd>{{ c.category }}</dd>
+    <dt>Department</dt><dd>{{ c.department.name if c.department else 'Not yet assigned' }}</dd>
+    <dt>Filed</dt><dd>{{ c.submitted_at|dt }}</dd>
+    {% if detailed %}
+      <dt>Location</dt><dd>{{ c.location or '-' }}</dd>
+      <dt>Description</dt><dd>{{ c.description }}</dd>
+      {% if c.attachment %}<dt>Attachment</dt><dd><a href="{{ url_for('uploaded_file', filename=c.attachment) }}">View file</a></dd>{% endif %}
+    {% endif %}
+  </dl>
+  <h2>Progress</h2>
+  {{ timeline(c) }}
+  {% if not detailed %}<p class="small muted">Log in with the account that filed this complaint to see full details.</p>{% endif %}
+  {% if c.status == 'Resolved' %}<a class="btn gold" href="{{ url_for('feedback', id=c.tracking_id) }}">Rate how it was handled</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

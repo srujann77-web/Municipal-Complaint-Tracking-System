@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}File a complaint{% endblock %}
+{% block content %}
+<h1 class="center">File a complaint</h1>
+<div class="card narrow center">
+  <p><b>Do you want to file anonymously or by logging in?</b></p>
+  <a class="btn block" href="{{ url_for('complaint_new', mode='user') }}">File as logged-in user</a>
+  <a class="btn gold block" href="{{ url_for('complaint_new', mode='anon') }}">File anonymously</a>
+  <p class="small muted">Logged-in users get notifications and a history of their complaints. Anonymous filers get a tracking number to save.</p>
+</div>
+{% endblock %}
